@@ -1,28 +1,28 @@
 <!DOCTYPE html>
-ryan
-<html>
+<html lang="pt-BR">
 <head>
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width" />
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Jogo da Velha</title>
     <link rel="stylesheet" href="~/CSS/style.css">
-    
+
     <style>
-        body{
-            background-color:burlywood;
+        body {
+            background-color: burlywood;
         }
-        
+
         div {
-                background-color: cornsilk;
-                text-align:center;
-                color: black;
-                border: 2px solid black;
-                border-radius: 15px;
-                padding: 10px;
-                width: 340px;
-                margin-left: auto;
-                margin-right: auto;
-            }
-        
+            background-color: cornsilk;
+            text-align: center;
+            color: black;
+            border: 2px solid black;
+            border-radius: 15px;
+            padding: 10px;
+            width: 340px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
         button {
             transition-duration: 0.4s;
             background-color: cornsilk;
@@ -30,373 +30,152 @@ ryan
             height: 50px;
             border: 0px;
         }
-        
-            button:hover {
-                background-color: red;
-                color: white;
-            }
-        
-        table{
-            border-spacing:0px;
-            margin:auto;
+
+        button:hover {
+            background-color: red;
+            color: white;
         }
-        
-        td{
-            border-left:2px solid black;
-            border-top:2px solid black;
+
+        table {
+            border-spacing: 0px;
+            margin: auto;
         }
-        .td_Direita{
-            border-left:0px;
+
+        td {
+            border-left: 2px solid black;
+            border-top: 2px solid black;
         }
-        
-        .td_top{
-            border-top:0px;
+
+        .td_Direita {
+            border-left: 0px;
         }
-        
+
+        .td_top {
+            border-top: 0px;
+        }
+
         #areaJS {
             position: relative;
-            top:50px;
-            width: 340px;
+            top: 50px;
             height: 70px;
-            margin-left: auto;
-            margin-right: auto;
         }
-        
+
         #area {
             position: relative;
             top: 25px;
-        
-            margin-left: auto;
-            margin-right: auto;
-            text-align:center;
-            align-content:center;
-            align-items:center;
-            align-self:center;
         }
-        </style>
-
-    <title>Jogo da Velha</title>
-    <title></title>
+    </style>
 </head>
 
 <body onselectstart="return false" oncontextmenu="return false">
     <div>
-        <h2>Bem vindo ao nosso Jogo da Velha</h2>
+        <h2>Bem-vindo ao nosso Jogo da Velha</h2>
         <p id="data"></p>
     </div>
-
 
     <div id="area">
         <table>
             <tr>
-                <td class="td_Direita td_top"><button id="1" value="1" onclick="jogar('1')"></button></td>
-                <td class="td_top"><button id="2" value="2" onclick="jogar('2')"></button></td>
-                <td class="td_top"><button id="3" value="3" onclick="jogar('3')"></button></td>
+                <td class="td_Direita td_top"><button id="1" onclick="jogar(1)"></button></td>
+                <td class="td_top"><button id="2" onclick="jogar(2)"></button></td>
+                <td class="td_top"><button id="3" onclick="jogar(3)"></button></td>
             </tr>
             <tr>
-                <td class="td_Direita"><button id="4" value="4" onclick="jogar('4')"></button></tdclass="td_Direita">
-                <td><button id="5" value="5" onclick="jogar('5')"></button></td>
-                <td><button id="6" value="6" onclick="jogar('6')"></button></td>
+                <td class="td_Direita"><button id="4" onclick="jogar(4)"></button></td>
+                <td><button id="5" onclick="jogar(5)"></button></td>
+                <td><button id="6" onclick="jogar(6)"></button></td>
             </tr>
             <tr>
-                <td class="td_Direita"><button id="7" value="7" onclick="jogar('7')"></button></tdclass="td_Direita">
-                <td><button id="8" value="8" onclick="jogar('8')"></button></td>
-                <td><button id="9" value="9" onclick="jogar('9')"></button></td>
+                <td class="td_Direita"><button id="7" onclick="jogar(7)"></button></td>
+                <td><button id="8" onclick="jogar(8)"></button></td>
+                <td><button id="9" onclick="jogar(9)"></button></td>
             </tr>
         </table>
-        <button class="button" onclick="location.reload()" >Reset</button>
+        <button class="button" onclick="location.reload()">Reset</button>
     </div>
 
     <div id="areaJS" onclick="FuncaoAviso()">
-        <p id="confirmacao">Preencha o formuário para realizar seu cadastro!</p>
+        <p id="confirmacao">Preencha o formulário para realizar seu cadastro!</p>
     </div>
 
-    <!--Relacionar o arquivo de scripts JavaScript-->
+    <!-- Colocado no final do arquivo para tornar a exibição da página mais rápida -->
     <script>
-        const dt = new Date().toLocaleString();
-const jogadas = 0;
+        // Todas as combinações que vencem o jogo
+        const LINHAS = [
+            [1, 2, 3], [4, 5, 6], [7, 8, 9], // horizontais
+            [1, 4, 7], [2, 5, 8], [3, 6, 9], // verticais
+            [1, 5, 9], [3, 5, 7]             // diagonais
+        ];
 
-document.getElementById("data").innerHTML = dt;
+        // As posições vão de 1 a 9 (a posição 0 não é usada)
+        const tabuleiro = ["", "", "", "", "", "", "", "", "", ""];
+        let jogadas = 0;
+        let fimDeJogo = false;
 
+        document.getElementById("data").innerHTML = new Date().toLocaleString();
 
-function FuncaoAviso() {
-    alert('Este é apenas um painel de avisos!');
-}
-
-        let tabuleiro = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
-        let old = 0;
-
-function jogar(bot) {
-    if (jogadas < 10) {
-        if (tabuleiro[0] != "1") {
-            if (tabuleiro[bot] == "0") {
-                document.getElementById(bot).innerHTML = "X";
-                tabuleiro[bot] = "X";
-                old = bot;
-
-                if (VerificaVitoria("X")) {
-                    document.getElementById("data").innerHTML = "Você Ganhou!!";
-                    tabuleiro[0] = "1";
-                } else {
-                    RoboJoga(old);
-                    if (VerificaVitoria("O")) {
-                        document.getElementById("data").innerHTML = "Você Perdeu!!";
-                        tabuleiro[0] = "1";
-                    }
-                }
-
-            } else {
-                alert("Escolha outra posição!");
-            }
-        } else {
-            alert("O jogo já acabou!");
+        function FuncaoAviso() {
+            alert("Este é apenas um painel de avisos!");
         }
-    } else {
-        document.getElementById("data").innerHTML = "O jogo Empatou!";
-        alert("O jogo empatou!");
-    }
-}
-function VerificaVitoria(jogador) {
-    if (tabuleiro[1] == jogador & tabuleiro[2] == jogador & tabuleiro[3] == jogador) {
-        return true;
-    } else if (tabuleiro[4] == jogador & tabuleiro[5] == jogador & tabuleiro[6] == jogador) {
-        return true;
-    } else if (tabuleiro[7] == jogador & tabuleiro[8] == jogador & tabuleiro[9] == jogador) {
-        return true;
-    } else if (tabuleiro[1] == jogador & tabuleiro[4] == jogador & tabuleiro[7] == jogador) {
-        return true;
-    } else if (tabuleiro[2] == jogador & tabuleiro[5] == jogador & tabuleiro[8] == jogador) {
-        return true;
-    } else if (tabuleiro[3] == jogador & tabuleiro[6] == jogador & tabuleiro[9] == jogador) {
-        return true;
-    } else if (tabuleiro[1] == jogador & tabuleiro[5] == jogador & tabuleiro[9] == jogador) {
-        return true;
-    } else if (tabuleiro[3] == jogador & tabuleiro[5] == jogador & tabuleiro[7] == jogador) {
-        return true;
-    } else {
-        return false;
-    }
-}
-        let number = 0;
-        let Jogada = 1;
-        let old_val = 0;
 
-        function RoboJoga(number) {
-            // let val = Math.floor(Math.random() * 8) + 1;
-            // number tem o numero da minha jogada
-            // e val tem o numero da jogada do robo
+        // Marca X ou O no tabuleiro e na tela
+        function Marcar(pos, jogador) {
+            tabuleiro[pos] = jogador;
+            document.getElementById(pos).innerHTML = jogador;
+            jogadas++;
+        }
 
-            let val = 0;
-            // Primeira jogada
-            if (number == 1 && Jogada == 1) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
+        function VerificaVitoria(jogador) {
+            return LINHAS.some(linha => linha.every(pos => tabuleiro[pos] === jogador));
+        }
 
+        // Se o jogo acabou, mostra o resultado e retorna true
+        function VerificaFim(jogador, mensagem) {
+            if (VerificaVitoria(jogador)) {
+                document.getElementById("data").innerHTML = mensagem;
+                fimDeJogo = true;
+            } else if (jogadas === 9) {
+                document.getElementById("data").innerHTML = "O jogo empatou!";
+                fimDeJogo = true;
             }
-            else if (Jogada == 1 && number == 2) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 1 && number == 3) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 1 && number == 4) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 1 && number == 5) {
-                val = 1;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 1 && number == 6) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 1 && number == 7) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 1 && number == 8) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 1 && number == 9) {
-                val = 5;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-                    
-                } else {
-                    RoboJoga();
-                }
-            }
-            // Segunda jogada
-            if (Jogada == 2 && number == 3) {
-                val = 7;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
+            return fimDeJogo;
+        }
 
-                } else {
-                    RoboJoga();
-                }
+        function jogar(pos) {
+            if (fimDeJogo) {
+                alert("O jogo já acabou!");
+                return;
             }
-            else if (Jogada == 2 && number == 7) {
-                val = 3;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
+            if (tabuleiro[pos] !== "") {
+                alert("Escolha outra posição!");
+                return;
+            }
 
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 2 && number == 8) {
-                val = 2;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
+            Marcar(pos, "X");
+            if (VerificaFim("X", "Você Ganhou!!")) return;
 
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 2 && number == 2) {
-                val = 8;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
+            RoboJoga();
+            VerificaFim("O", "Você Perdeu!!");
+        }
 
-                } else {
-                    RoboJoga();
-                }
+        // Procura uma linha com duas marcas do jogador e uma casa vazia.
+        // Retorna a casa vazia, ou 0 se não encontrar.
+        function CasaQueCompleta(jogador) {
+            for (const linha of LINHAS) {
+                const marcas = linha.filter(pos => tabuleiro[pos] === jogador).length;
+                const vazia = linha.find(pos => tabuleiro[pos] === "");
+                if (marcas === 2 && vazia) return vazia;
             }
-            // Terceira jogada
-            else if (Jogada == 3 && number != 3) {
-                val = 3;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
+            return 0;
+        }
 
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 3 && number == 3) {
-                val = 7;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 3 && number != 2) {
-                val = 2;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 3 && number == 2) {
-                val = 9;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-
-                } else {
-                    RoboJoga();
-                }
-            }
-            // Quarta jogada
-            else if (Jogada == 4 && number != 7) {
-                val = 7 ;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 4 && number == 7) {
-                val = 9;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-
-                } else {
-                    RoboJoga();
-                }
-            }
-            else if (Jogada == 4 && number == 4) {
-                val = 6;
-                if (tabuleiro[val] == "0") {
-                    document.getElementById(val).innerHTML = "O";       // Jogada realizada
-                    tabuleiro[val] = "O";
-
-                } else {
-                    RoboJoga();
-                }
-            }
-            Jogada++;
-            let old_val = val;
-        }   
-   
+        function RoboJoga() {
+            const pos =
+                CasaQueCompleta("O") ||  // 1º: ganha, se puder
+                CasaQueCompleta("X") ||  // 2º: bloqueia o jogador
+                [5, 1, 3, 7, 9, 2, 4, 6, 8].find(p => tabuleiro[p] === ""); // 3º: centro, cantos, lados
+            Marcar(pos, "O");
+        }
     </script>
-    <!--Foi colocado no final do arquivo para tornar a exibição da página mais rápida-->
 </body>
 </html>
